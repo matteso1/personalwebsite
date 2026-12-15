@@ -1,24 +1,44 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../components/BaseLayout.astro';
+import { EXTERNAL_WRITING } from '../../lib/site';
 
 const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
+
+const items = [
+  ...EXTERNAL_WRITING.map((e) => ({
+    title: e.title,
+    href: e.href,
+    date: e.date,
+    description: e.description,
+    venue: e.venue,
+    external: true,
+  })),
+  ...posts.map((p) => ({
+    title: p.data.title,
+    href: `/writing/${p.id}`,
+    date: fmt(p.data.date),
+    description: p.data.description,
+    venue: null,
+    external: false,
+  })),
+].sort((a, b) => b.date.localeCompare(a.date));
 ---
 
 <BaseLayout
   title="Writing"
-  description="Engineering notes: a speculative-decoding engine from scratch, conformal prediction for transit ETAs, and benchmarking 9 LLMs on AWS Bedrock."
+  description="Engineering notes and vLLM blog posts: GPU checkpoint sleep, Python bytecode startup, speculative decoding, conformal prediction for transit ETAs, and LLM benchmarks."
   winTitle="writing - Notepad"
   winDoc={true}
 >
   <article>
     <h1>Writing</h1>
     <p>
-      Engineering notes, mostly about systems and applied ML. I try to name what broke,
-      not only what worked.
+      Engineering notes and upstream vLLM posts, mostly about inference systems and applied ML.
+      I try to name what broke, not only what worked.
     </p>
     <table style="width:100%;border-collapse:collapse;">
       <thead>
@@ -28,14 +48,15 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
         </tr>
       </thead>
       <tbody>
-        {posts.map((p) => (
+        {items.map((item) => (
           <tr>
             <td style="padding:3px 8px;border:1px solid #808080;vertical-align:top;">
-              <a href={`/writing/${p.id}`}>{p.data.title}</a>
-              {p.data.description && <span style="display:block;font-size:12px;color:#808080;margin-top:2px;">{p.data.description}</span>}
+              <a href={item.href}>{item.title}</a>
+              {item.venue && <span style="font-size:11px;color:#808080;margin-left:6px;">[{item.venue}]</span>}
+              {item.description && <span style="display:block;font-size:12px;color:#808080;margin-top:2px;">{item.description}</span>}
             </td>
             <td style="padding:3px 8px;border:1px solid #808080;white-space:nowrap;font-size:12px;color:#808080;">
-              <time datetime={fmt(p.data.date)}>{fmt(p.data.date)}</time>
+              <time datetime={item.date}>{item.date}</time>
             </td>
           </tr>
         ))}

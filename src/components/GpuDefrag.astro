@@ -1,0 +1,64 @@
+---
+// Zero-JS Windows 98 Disk Defragmenter visualization of vLLM PR #71152:
+// MRV2 ran 118 eager warm-up forwards per rank; 3 covered the distinct regimes.
+const TOTAL = 118;
+const REGIME_STARTS: Record<number, { cls: string; label: string }> = {
+  0: { cls: 'defrag-lead-0', label: 'Regime 1 (full decode)' },
+  54: { cls: 'defrag-lead-1', label: 'Regime 2 (piecewise)' },
+  96: { cls: 'defrag-lead-2', label: 'Regime 3 (specialized)' },
+};
+
+const blocks = Array.from({ length: TOTAL }, (_, i) => {
+  if (REGIME_STARTS[i]) {
+    return { i, lead: true, cls: REGIME_STARTS[i].cls, title: REGIME_STARTS[i].label };
+  }
+  const group = i < 54 ? 'defrag-dup-0' : i < 96 ? 'defrag-dup-1' : 'defrag-dup-2';
+  return { i, lead: false, cls: group, title: `Capture descriptor #${i + 1} (redundant warmup)` };
+});
+---
+
+<div class="defrag-box field">
+  <div class="defrag-head">
+    <span class="defrag-exe">C:\vllm\cudagraph_warmup.exe</span>
+    <span class="defrag-pr">
+      <a href="https://github.com/vllm-project/vllm/pull/71152">vllm#71152</a>
+    </span>
+  </div>
+
+  <input type="checkbox" id="defrag-71152" class="defrag-input" />
+  <label for="defrag-71152" class="defrag-control">
+    <span class="defrag-checkbox" aria-hidden="true"></span>
+    <span>
+      <strong>Warm each regime once</strong>
+      <code>VLLM_CUDAGRAPH_WARMUP_ONCE_PER_REGIME=1</code>
+    </span>
+  </label>
+
+  <div class="defrag-grid" role="img" aria-label="118 CUDA graph capture descriptors across 3 warmup regimes; enabling PR #71152 skips 115 redundant warmups.">
+    {blocks.map((b) => (
+      <span
+        class:list={['defrag-cell', b.lead ? 'is-lead' : 'is-dup', b.cls]}
+        title={b.title}
+      ></span>
+    ))}
+  </div>
+
+  <div class="defrag-status">
+    <div class="defrag-stat defrag-stat-off">
+      <span class="statusbar-panel"><strong>118 / 118</strong> eager warm-ups / rank</span>
+      <span class="statusbar-panel">0 skipped</span>
+      <span class="statusbar-panel">stock MRV2 default</span>
+    </div>
+    <div class="defrag-stat defrag-stat-on">
+      <span class="statusbar-panel"><strong>3 / 118</strong> eager warm-ups / rank</span>
+      <span class="statusbar-panel"><strong>115 skipped</strong> (-45% capture loop)</span>
+      <span class="statusbar-panel">-9.6 s Qwen3.5 / -15.3 s MiniMax (2x B300)</span>
+    </div>
+  </div>
+
+  <div class="defrag-legend" aria-hidden="true">
+    <span><i class="defrag-swatch defrag-lead-0"></i>Regime lead (3)</span>
+    <span><i class="defrag-swatch defrag-dup-0"></i>Per-size warmup (115)</span>
+    <span><i class="defrag-swatch defrag-skipped"></i>Skipped by #71152</span>
+  </div>
+</div>

@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { SITE } from '../lib/site';
+import { EXTERNAL_WRITING, SITE } from '../lib/site';
 
 const fmt = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -32,6 +32,7 @@ export const GET: APIRoute = async ({ site }) => {
     ...work.map((entry) => '- [' + entry.data.title + '](' + base + '/work/' + entry.id + '.md): ' + entry.data.description),
     '',
     '## Writing',
+    ...EXTERNAL_WRITING.map((e) => '- [' + e.title + '](' + e.href + '): ' + e.description + ' (' + e.venue + ', ' + e.date + ')'),
     ...writing.map((entry) => '- [' + entry.data.title + '](' + base + '/writing/' + entry.id + '.md): ' + (entry.data.description ?? '') + ' (' + fmt(entry.data.date) + ')'),
     '',
     '## Contact',

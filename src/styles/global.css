@@ -1,4 +1,4 @@
-/* nilsmatteson.com -- Windows 98 theme, zero JS, zero web fonts */
+/* nilsmatteson.com -- Windows 98 theme, works without JS, zero web fonts */
 
 /* ---------- reset ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -882,4 +882,349 @@ td {
   max-width: 920px;
   margin: 0 auto;
   padding: 16px 12px 16px 12px;
+}
+
+/* ---------- home stage wrapper ---------- */
+.home-stage {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 16px 12px;
+}
+
+/* ---------- button reset for real titlebar buttons ---------- */
+button.tbtn {
+  border: none;
+  padding: 0;
+  margin: 0;
+  appearance: none;
+}
+button.tbtn:active {
+  box-shadow:
+    inset -1px -1px #fff,
+    inset 1px 1px #0a0a0a,
+    inset -2px -2px #dfdfdf,
+    inset 2px 2px #808080;
+}
+
+/* ---------- pure-CSS desktop wallpaper switcher (:has, zero JS) ---------- */
+.wp-radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+/* Y2K / Neocities midnight tiled starfield */
+body:has(#wp-stars:checked) {
+  background-color: #06091a;
+  background-image:
+    radial-gradient(1px 1px at 14px 18px, #ffffff, transparent),
+    radial-gradient(1px 1px at 52px 44px, #b8d8ff, transparent),
+    radial-gradient(1.5px 1.5px at 96px 26px, #ffe699, transparent),
+    radial-gradient(1px 1px at 132px 88px, #ffffff, transparent),
+    radial-gradient(1px 1px at 28px 104px, #9ec5ff, transparent),
+    radial-gradient(1.5px 1.5px at 78px 134px, #ffffff, transparent),
+    radial-gradient(1px 1px at 146px 14px, #c4b5fd, transparent);
+  background-size: 160px 160px;
+}
+
+/* Neocloud Rack: dark server-room grid with subtle teal-green telemetry lines */
+body:has(#wp-rack:checked) {
+  background-color: #091314;
+  background-image:
+    linear-gradient(to right, rgba(0, 210, 160, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 210, 160, 0.09) 1px, transparent 1px),
+    linear-gradient(to right, rgba(0, 210, 160, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 210, 160, 0.18) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+}
+
+.wp-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.wp-dot {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  cursor: pointer;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #fff;
+}
+.wp-dot-teal { background: #008080; }
+.wp-dot-stars {
+  background: #080d28;
+  background-image: radial-gradient(1.5px 1.5px at 4px 4px, #fff, transparent),
+    radial-gradient(1px 1px at 8px 8px, #9ec5ff, transparent);
+}
+.wp-dot-rack {
+  background: #091314;
+  background-image: linear-gradient(90deg, rgba(0, 220, 160, 0.45) 1px, transparent 1px),
+    linear-gradient(rgba(0, 220, 160, 0.45) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+body:has(#wp-teal:checked) .wp-dot-teal,
+body:has(#wp-stars:checked) .wp-dot-stars,
+body:has(#wp-rack:checked) .wp-dot-rack {
+  outline: 1px solid #000;
+  outline-offset: 1px;
+}
+
+.tray-sep {
+  color: #808080;
+  margin: 0 1px;
+}
+.tray-reset {
+  border: none;
+  background: #c0c0c0;
+  color: #000;
+  font-family: Tahoma, Verdana, "MS Sans Serif", sans-serif;
+  font-size: 11px;
+  padding: 0 5px;
+  height: 17px;
+  line-height: 15px;
+  cursor: pointer;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #fff;
+  margin-right: 3px;
+}
+.tray-reset:active {
+  box-shadow:
+    inset -1px -1px #fff,
+    inset 1px 1px #0a0a0a;
+}
+
+/* ---------- progressive-enhancement interactive desktop ---------- */
+.window {
+  position: relative;
+}
+body.desktop-js .window.is-inactive .titlebar {
+  background: linear-gradient(90deg, #808080, #b5b5b5);
+}
+body.desktop-js .window.is-inactive .titlebar-title {
+  color: #e2e2e2;
+}
+@media (min-width: 900px) {
+  body.desktop-js .window[data-win] .titlebar {
+    cursor: grab;
+  }
+  body.desktop-js .window[data-win].is-dragging .titlebar {
+    cursor: grabbing;
+  }
+  body.desktop-js .window[data-win].is-dragging {
+    box-shadow:
+      4px 4px 0 rgba(0, 0, 0, 0.25),
+      inset -1px -1px #0a0a0a,
+      inset 1px 1px #fff,
+      inset -2px -2px #808080,
+      inset 2px 2px #dfdfdf;
+  }
+  body.desktop-js .window-row > .window.is-expanded {
+    flex: 1 1 100%;
+  }
+}
+
+.taskbar-min-slot {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+button.task-btn-restorable {
+  border: none;
+  cursor: pointer;
+  font-style: italic;
+  max-width: 120px;
+}
+
+/* ---------- Internet Shortcut (.url) icon ---------- */
+.icon-url {
+  display: inline-block;
+  width: 11px;
+  height: 13px;
+  margin-right: 5px;
+  vertical-align: middle;
+  flex-shrink: 0;
+  background: #fff;
+  border: 1px solid #000080;
+  position: relative;
+}
+.icon-url::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #1084d0;
+}
+.icon-url::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  background: #fff;
+  border-top: 1px solid #000;
+  border-right: 1px solid #000;
+}
+
+/* ---------- Zero-JS GPU Defragmenter (vLLM #71152) ---------- */
+.defrag-box {
+  padding: 8px 10px;
+  margin: 10px 0;
+  background: #fff;
+}
+.defrag-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+}
+.defrag-exe {
+  font-weight: bold;
+  color: #000080;
+}
+.defrag-pr {
+  font-size: 11px;
+}
+.defrag-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+.defrag-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  user-select: none;
+  padding: 4px 8px;
+  margin-bottom: 8px;
+  background: #c0c0c0;
+  font-size: 12px;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #fff,
+    inset -2px -2px #808080,
+    inset 2px 2px #dfdfdf;
+}
+.defrag-control code {
+  font-size: 11px;
+  color: #404040;
+  margin-left: 4px;
+}
+.defrag-input:focus-visible + .defrag-control {
+  outline: 1px dotted #000;
+  outline-offset: 2px;
+}
+.defrag-checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  background: #fff;
+  flex-shrink: 0;
+  box-shadow:
+    inset -1px -1px #fff,
+    inset 1px 1px #808080,
+    inset -2px -2px #c0c0c0,
+    inset 2px 2px #0a0a0a;
+}
+.defrag-input:checked + .defrag-control .defrag-checkbox::after {
+  content: "";
+  width: 7px;
+  height: 4px;
+  border-left: 2px solid #000;
+  border-bottom: 2px solid #000;
+  transform: rotate(-45deg) translate(0.5px, -1px);
+}
+
+.defrag-grid {
+  display: grid;
+  grid-template-columns: repeat(59, 1fr);
+  gap: 2px;
+  padding: 6px;
+  background: #f2f2f2;
+  border: 1px solid #808080;
+  margin-bottom: 7px;
+}
+.defrag-cell {
+  display: block;
+  height: 11px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  box-shadow: inset 1px 1px rgba(255, 255, 255, 0.45);
+}
+.defrag-lead-0 { background: #000080; }
+.defrag-lead-1 { background: #008080; }
+.defrag-lead-2 { background: #008000; }
+.defrag-dup-0  { background: #3a6ea5; }
+.defrag-dup-1  { background: #22a6a6; }
+.defrag-dup-2  { background: #c98a00; }
+.defrag-skipped {
+  background: #d8d4cc;
+  border-color: #a8a49c;
+  box-shadow: none;
+}
+
+/* Pure-CSS toggle: checking #71152 turns all 115 redundant warmups gray */
+.defrag-input:checked ~ .defrag-grid .defrag-cell.is-dup {
+  background: #d8d4cc;
+  border-color: #b4b0a8;
+  box-shadow: none;
+}
+.defrag-input:checked ~ .defrag-grid .defrag-cell.is-lead {
+  outline: 1px solid #000;
+}
+
+.defrag-status {
+  background: #c0c0c0;
+  padding: 3px 4px;
+  border: 1px solid #808080;
+  margin-bottom: 6px;
+}
+.defrag-stat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 11px;
+}
+.defrag-stat-on { display: none; }
+.defrag-input:checked ~ .defrag-status .defrag-stat-off { display: none; }
+.defrag-input:checked ~ .defrag-status .defrag-stat-on { display: flex; }
+
+.defrag-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11px;
+  color: #404040;
+}
+.defrag-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.defrag-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 640px) {
+  .tray-js, .tray-sep { display: none; }
+  .defrag-grid { grid-template-columns: repeat(20, 1fr); }
+  .defrag-control code { display: block; margin-left: 0; margin-top: 2px; word-break: break-all; }
 }

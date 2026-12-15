@@ -39,6 +39,11 @@ const {
     <BaseHead isHome={isHome} {...rest} />
   </head>
   <body>
+    <!-- Pure-CSS desktop wallpaper radios (controlled from taskbar tray, zero JS required) -->
+    <input type="radio" name="desktop-wp" id="wp-teal" class="wp-radio" checked />
+    <input type="radio" name="desktop-wp" id="wp-stars" class="wp-radio" />
+    <input type="radio" name="desktop-wp" id="wp-rack" class="wp-radio" />
+
     <a href="#main" class="skip">Skip to content</a>
     <main id="main">
       {isHome || noWrap ? (
@@ -70,6 +75,25 @@ const {
       )}
     </main>
     <SiteFooter />
-    <SiteHeader />
+    <SiteHeader isHome={isHome} />
+    <script is:inline>
+      // Tiny progressive enhancement: remember pure-CSS wallpaper pick across pages.
+      (() => {
+        const key = 'nils-desktop-wp';
+        const valid = new Set(['wp-teal', 'wp-stars', 'wp-rack']);
+        try {
+          const saved = localStorage.getItem(key);
+          if (saved && valid.has(saved)) {
+            const el = document.getElementById(saved);
+            if (el) el.checked = true;
+          }
+          document.querySelectorAll('input[name="desktop-wp"]').forEach((r) => {
+            r.addEventListener('change', () => {
+              if (r.checked) localStorage.setItem(key, r.id);
+            });
+          });
+        } catch {}
+      })();
+    </script>
   </body>
 </html>

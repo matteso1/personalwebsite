@@ -2,8 +2,11 @@
 import { getEntry } from 'astro:content';
 import BaseLayout from '../components/BaseLayout.astro';
 import Marquee from '../components/Marquee.astro';
+import GpuDefrag from '../components/GpuDefrag.astro';
+import { EXTERNAL_WRITING } from '../lib/site';
 
 const entry = await getEntry('pages', 'index');
+const explorerCount = 10 + EXTERNAL_WRITING.length;
 ---
 
 <BaseLayout
@@ -14,7 +17,7 @@ const entry = await getEntry('pages', 'index');
   noWrap
 >
 
-  <div style="max-width:920px;margin:0 auto;padding:16px 12px;">
+  <div class="home-stage" id="home-stage">
 
     <!-- Marquee strip -->
     <Marquee />
@@ -22,13 +25,13 @@ const entry = await getEntry('pages', 'index');
     <div style="height:18px;"></div>
 
     <!-- Window 1: README.txt -->
-    <div class="window bevel-out">
+    <div class="window bevel-out is-active" data-win="readme" data-win-label="README.txt">
       <div class="titlebar">
         <span class="titlebar-title">README.txt - Notepad</span>
         <div class="titlebar-btns">
-          <span class="tbtn" aria-hidden="true">_</span>
-          <span class="tbtn" aria-hidden="true" style="font-size:8px;">&#9633;</span>
-          <a href="/" class="tbtn" title="close (go home)" aria-label="Close">&#x2715;</a>
+          <button type="button" class="tbtn" data-win-action="min" title="Minimize" aria-label="Minimize README.txt">_</button>
+          <button type="button" class="tbtn" data-win-action="max" title="Expand" aria-label="Expand README.txt" style="font-size:8px;">&#9633;</button>
+          <a href="/" class="tbtn" data-win-action="close" title="close (go home)" aria-label="Close">&#x2715;</a>
         </div>
       </div>
       <div class="menubar" aria-hidden="true">
@@ -40,9 +43,9 @@ const entry = await getEntry('pages', 'index');
       <div class="window-body doc">
         <h1>Nils Matteson</h1>
         <p>I'm into inference engineering. I like making models faster to start and understanding where the time goes.</p>
-        <p>I've been working on <a href="https://github.com/vllm-project/vllm">vLLM</a> through an Inferact-sponsored open-source fellowship with Simon Mo. Most of my time goes into what happens before a model serves its first request: loading weights, compiling code, tuning kernels, and deciding which of that work we can reuse.</p>
-        <p>I'm interested in GPU memory, caching, and the less obvious reasons a system is slow. I like following a problem through the stack, making a change, and checking whether it helped for the reason I thought it would.</p>
-        <p>I'm in San Jose, studying CS at Northeastern after finishing at UW-Madison. Outside of that, I make music in Ableton, play guitar, run, and ski when I can.</p>
+        <p>I'm a Member of Technical Staff at <a href="https://inferact.ai">Inferact</a>, working on <a href="https://github.com/vllm-project/vllm">vLLM</a> in San Jose. Most of my time goes into what happens before a model serves its first token: loading weights, compiling code, capturing CUDA graphs, tuning kernels, and deciding which of that work we can reuse or skip.</p>
+        <p>I'm interested in GPU memory, checkpoint/restore, caching, and the less obvious reasons a system is slow. I like following a problem through the stack, making a change, and checking whether it helped for the reason I thought it would.</p>
+        <p>Before Inferact I finished my B.S. at UW-Madison (and dropped out of my M.S. in CS to work on vLLM full time). Outside of work, I make music in Ableton, play guitar, run, and ski when I can.</p>
         <p>
           mail <a href="mailto:nilsmatteson@icloud.com">nilsmatteson@icloud.com</a> &nbsp;&middot;&nbsp;
           code <a href="https://github.com/matteso1">github.com/matteso1</a> &nbsp;&middot;&nbsp;
@@ -53,42 +56,47 @@ const entry = await getEntry('pages', 'index');
 
     <div style="height:18px;"></div>
 
-    <!-- Window 2: current inference work -->
-    <div class="window bevel-out">
+    <!-- Window 2: current inference work + zero-JS GPU Defragmenter -->
+    <div class="window bevel-out" data-win="inference" data-win-label="inference.txt">
       <div class="titlebar">
         <span class="titlebar-title">inference.txt - Notepad</span>
         <div class="titlebar-btns">
-          <span class="tbtn" aria-hidden="true">_</span>
-          <span class="tbtn" aria-hidden="true" style="font-size:8px;">&#9633;</span>
-          <a href="/" class="tbtn" title="close (go home)" aria-label="Close">&#x2715;</a>
+          <button type="button" class="tbtn" data-win-action="min" title="Minimize" aria-label="Minimize inference.txt">_</button>
+          <button type="button" class="tbtn" data-win-action="max" title="Expand" aria-label="Expand inference.txt" style="font-size:8px;">&#9633;</button>
+          <a href="/" class="tbtn" data-win-action="close" title="close (go home)" aria-label="Close">&#x2715;</a>
         </div>
       </div>
       <div class="window-body">
         <p>
-          Lately I've worked on <a href="https://github.com/vllm-project/vllm/pull/51360">reusable engine snapshots</a>
-          and <a href="https://github.com/vllm-project/vllm/pull/55422">Python startup</a> in vLLM.
-          Right now I'm looking at <a href="https://github.com/flashinfer-ai/flashinfer/pull/6032">MoE kernel tuning</a>
-          in FlashInfer and how to reuse preparation across compatible model servers.
-          A few questions I keep coming back to:
+          Recent merged work: <a href="https://github.com/vllm-project/vllm/pull/71152">CUDA graph warmup dedup (#71152)</a>,
+          <a href="https://github.com/vllm-project/vllm/pull/72573">freeing fastsafetensors NCCL buffers (#72573)</a>,
+          <a href="https://github.com/vllm-project/vllm/pull/51360">reusable engine snapshots (#51360)</a>,
+          <a href="https://github.com/vllm-project/vllm/pull/55422">precompiled Python bytecode (#55422)</a>,
+          and factorized MoE autotuning merged as default in
+          <a href="https://github.com/flashinfer-ai/flashinfer/pull/10864">FlashInfer #10864</a>
+          (built on <a href="https://github.com/flashinfer-ai/flashinfer/pull/6032">#6032</a>, 9-10x faster MoE tuning on B300/B200).
         </p>
-        <div class="field" style="padding:8px 10px;margin-bottom:10px;">
+
+        <GpuDefrag />
+
+        <div class="field" style="padding:8px 10px;margin:10px 0;">
           <table class="numbers-table" style="width:100%;border-collapse:collapse;">
             <tbody>
               <tr>
                 <td style="padding:2px 10px 2px 2px;font-weight:bold;font-family:'Courier New',monospace;white-space:nowrap;border:none;">startup</td>
-                <td style="padding:2px 6px;border:none;color:#808080;">what happens before the first useful response?</td>
+                <td style="padding:2px 6px;border:none;color:#808080;">what happens before the first verified token?</td>
               </tr>
               <tr>
                 <td style="padding:2px 10px 2px 2px;font-weight:bold;font-family:'Courier New',monospace;white-space:nowrap;border:none;">model loading</td>
-                <td style="padding:2px 6px;border:none;color:#808080;">getting weights from storage into GPU memory</td>
+                <td style="padding:2px 6px;border:none;color:#808080;">getting weights into GPU memory without leaking KV blocks</td>
               </tr>
               <tr>
                 <td style="padding:2px 10px 2px 2px;font-weight:bold;font-family:'Courier New',monospace;white-space:nowrap;border:none;">reusable state</td>
-                <td style="padding:2px 6px;border:none;color:#808080;">which work can the next server safely skip?</td>
+                <td style="padding:2px 6px;border:none;color:#808080;">checkpoint sleep down to 3 MiB/GPU and cross-node cache reuse</td>
               </tr>
               <tr>
                 <td style="padding:2px 10px 2px 2px;font-weight:bold;font-family:'Courier New',monospace;white-space:nowrap;border:none;">kernel tuning</td>
-                <td style="padding:2px 6px;border:none;color:#808080;">finding good choices without repeating the search</td>
+                <td style="padding:2px 6px;border:none;color:#808080;">cutting search cost without giving up kernel quality</td>
               </tr>
               <tr>
                 <td style="padding:2px 10px 2px 2px;font-weight:bold;font-family:'Courier New',monospace;white-space:nowrap;border:none;">measurement</td>
@@ -99,8 +107,9 @@ const entry = await getEntry('pages', 'index');
         </div>
         <div class="btn-row">
           <a href="/work" class="btn">Current work</a>
-          <a href="https://github.com/vllm-project/vllm/pulls?q=is%3Apr+author%3Amatteso1" class="btn">vLLM</a>
-          <a href="https://github.com/flashinfer-ai/flashinfer/pull/6032" class="btn">FlashInfer</a>
+          <a href="https://github.com/vllm-project/vllm/pulls?q=is%3Apr+is%3Amerged+author%3Amatteso1" class="btn">vLLM PRs</a>
+          <a href="https://github.com/flashinfer-ai/flashinfer/pull/10864" class="btn">FlashInfer #10864</a>
+          <a href="https://vllm.ai/blog/2026-12-07-sleep-whole-gpu" class="btn">Sleep blog post</a>
         </div>
       </div>
     </div>
@@ -108,13 +117,13 @@ const entry = await getEntry('pages', 'index');
     <div style="height:18px;"></div>
 
     <!-- Window 3: the paper -->
-    <div class="window bevel-out">
+    <div class="window bevel-out" data-win="paper" data-win-label="refeed-drift.pdf">
       <div class="titlebar">
         <span class="titlebar-title">Re-feeding Is Not Replaying.pdf - Acrobat Reader</span>
         <div class="titlebar-btns">
-          <span class="tbtn" aria-hidden="true">_</span>
-          <span class="tbtn" aria-hidden="true" style="font-size:8px;">&#9633;</span>
-          <a href="/" class="tbtn" title="close (go home)" aria-label="Close">&#x2715;</a>
+          <button type="button" class="tbtn" data-win-action="min" title="Minimize" aria-label="Minimize paper window">_</button>
+          <button type="button" class="tbtn" data-win-action="max" title="Expand" aria-label="Expand paper window" style="font-size:8px;">&#9633;</button>
+          <a href="/" class="tbtn" data-win-action="close" title="close (go home)" aria-label="Close">&#x2715;</a>
         </div>
       </div>
       <div class="window-body">
@@ -140,13 +149,13 @@ const entry = await getEntry('pages', 'index');
     <div style="height:18px;"></div>
 
     <!-- Window 4: File Explorer -->
-    <div class="window bevel-out">
+    <div class="window bevel-out" data-win="explorer" data-win-label="C:\nils">
       <div class="titlebar">
         <span class="titlebar-title">Exploring - C:\nils</span>
         <div class="titlebar-btns">
-          <span class="tbtn" aria-hidden="true">_</span>
-          <span class="tbtn" aria-hidden="true" style="font-size:8px;">&#9633;</span>
-          <a href="/" class="tbtn" title="close (go home)" aria-label="Close">&#x2715;</a>
+          <button type="button" class="tbtn" data-win-action="min" title="Minimize" aria-label="Minimize File Explorer">_</button>
+          <button type="button" class="tbtn" data-win-action="max" title="Expand" aria-label="Expand File Explorer" style="font-size:8px;">&#9633;</button>
+          <a href="/" class="tbtn" data-win-action="close" title="close (go home)" aria-label="Close">&#x2715;</a>
         </div>
       </div>
       <div class="menubar" aria-hidden="true">
@@ -173,16 +182,16 @@ const entry = await getEntry('pages', 'index');
                 </a>
               </td>
               <td>File Folder</td>
-              <td>startup, model loading, reusable engine state</td>
+              <td>cold starts, CUDA graph warmup, checkpoint sleep</td>
             </tr>
             <tr>
               <td class="name-cell">
-                <a href="https://github.com/flashinfer-ai/flashinfer/pull/6032">
+                <a href="https://github.com/flashinfer-ai/flashinfer/pull/10864">
                   <span class="icon-folder" aria-hidden="true"></span>work\flashinfer
                 </a>
               </td>
               <td>File Folder</td>
-              <td>MoE kernel tuning and cache reuse</td>
+              <td>factorized MoE autotuning, merged default (#10864)</td>
             </tr>
             <tr>
               <td class="name-cell">
@@ -202,6 +211,17 @@ const entry = await getEntry('pages', 'index');
               <td>File Folder</td>
               <td>transit ETAs and uncertainty</td>
             </tr>
+            {EXTERNAL_WRITING.map((item) => (
+              <tr>
+                <td class="name-cell">
+                  <a href={item.href}>
+                    <span class="icon-url" aria-hidden="true"></span>writing\{item.shortcut}
+                  </a>
+                </td>
+                <td>Internet Shortcut</td>
+                <td>{item.venue}: {item.title}</td>
+              </tr>
+            ))}
             <tr>
               <td class="name-cell">
                 <a href="/writing/echo-and-the-engineer">
@@ -259,7 +279,7 @@ const entry = await getEntry('pages', 'index');
           </tbody>
         </table>
         <div class="statusbar">
-          <span class="statusbar-panel">10 object(s)</span>
+          <span class="statusbar-panel">{explorerCount} object(s)</span>
         </div>
       </div>
     </div>
@@ -270,21 +290,21 @@ const entry = await getEntry('pages', 'index');
     <div class="window-row">
 
       <!-- System Properties (narrow) -->
-      <div class="window bevel-out window-narrow">
+      <div class="window bevel-out window-narrow" data-win="sysprop" data-win-label="System Properties">
         <div class="titlebar">
           <span class="titlebar-title">System Properties</span>
           <div class="titlebar-btns">
-            <span class="tbtn" aria-hidden="true">_</span>
-            <span class="tbtn" aria-hidden="true" style="font-size:8px;">&#9633;</span>
-            <a href="/" class="tbtn" title="close (go home)" aria-label="Close">&#x2715;</a>
+            <button type="button" class="tbtn" data-win-action="min" title="Minimize" aria-label="Minimize System Properties">_</button>
+            <button type="button" class="tbtn" data-win-action="max" title="Expand" aria-label="Expand System Properties" style="font-size:8px;">&#9633;</button>
+            <a href="/" class="tbtn" data-win-action="close" title="close (go home)" aria-label="Close">&#x2715;</a>
           </div>
         </div>
         <div class="window-body">
           <div class="field sysprop-field">
-            <p><strong>System:</strong> B.S. Data Science, UW-Madison (May 2026)</p>
-            <p><strong>System:</strong> M.S. CS, Northeastern Silicon Valley (Sep 2026 - May 2028)</p>
+            <p><strong>System:</strong> B.S. Data Science (CS minor), UW-Madison (May 2026)</p>
+            <p><strong>System:</strong> M.S. CS (dropped out)</p>
             <p><strong>Registered to:</strong> Nils Matteson, San Jose CA</p>
-            <p><strong>Running:</strong> vLLM open-source fellowship, sponsored by Inferact (Jul 2026 - present): cold start and reusable engine state</p>
+            <p><strong>Running:</strong> Member of Technical Staff, Inference @ <a href="https://inferact.ai">Inferact</a> &mdash; vLLM cold start, GPU checkpoint/restore, kernel tuning</p>
             <p><strong>Interests:</strong> GPU memory, model loading, caches, and measurement</p>
             <p><strong>Off the clock:</strong> music, guitar, running, skiing</p>
           </div>
@@ -295,14 +315,14 @@ const entry = await getEntry('pages', 'index');
         </div>
       </div>
 
-      <!-- New Message (mail) -->
-      <div class="window bevel-out window-narrow mailwin">
+      <!-- New Message (mail) — 100% zero-JS -->
+      <div class="window bevel-out window-narrow mailwin" data-win="mail" data-win-label="Outlook Express">
         <div class="titlebar">
           <span class="titlebar-title">New Message - Outlook Express</span>
           <div class="titlebar-btns">
-            <span class="tbtn" aria-hidden="true">_</span>
-            <span class="tbtn" aria-hidden="true" style="font-size:8px;">&#9633;</span>
-            <a href="/" class="tbtn" title="close (go home)" aria-label="Close">&#x2715;</a>
+            <button type="button" class="tbtn" data-win-action="min" title="Minimize" aria-label="Minimize Outlook Express">_</button>
+            <button type="button" class="tbtn" data-win-action="max" title="Expand" aria-label="Expand Outlook Express" style="font-size:8px;">&#9633;</button>
+            <a href="/" class="tbtn" data-win-action="close" title="close (go home)" aria-label="Close">&#x2715;</a>
           </div>
         </div>
         <div class="menubar" aria-hidden="true">
@@ -314,7 +334,6 @@ const entry = await getEntry('pages', 'index');
         <div class="window-body">
           <div class="mail-toolbar">
             <a
-              id="mail-send"
               href="mailto:nilsmatteson@icloud.com?subject=shoot%20you%20an%20electronic%20message%20on%20the%20net"
               class="btn mail-send"
               title="Send mail"
@@ -326,10 +345,7 @@ const entry = await getEntry('pages', 'index');
             <div class="mail-hrow">
               <span class="mail-hlabel">To:</span>
               <span class="mail-hval">
-                <select id="mail-to" class="mail-select" aria-label="Recipient address">
-                  <option value="nilsmatteson@icloud.com">nilsmatteson@icloud.com</option>
-                  <option value="matteson.ni@northeastern.edu">matteson.ni@northeastern.edu</option>
-                </select>
+                <a href="mailto:nilsmatteson@icloud.com?subject=shoot%20you%20an%20electronic%20message%20on%20the%20net">nilsmatteson@icloud.com</a>
               </span>
             </div>
             <div class="mail-hrow">
@@ -343,33 +359,26 @@ const entry = await getEntry('pages', 'index');
             <p class="mail-wink">(you are reading this inside exactly such a program)</p>
           </div>
         </div>
-        <script>
-          const mailSel = document.getElementById('mail-to');
-          const mailSend = document.getElementById('mail-send');
-          const mailSubject = 'shoot%20you%20an%20electronic%20message%20on%20the%20net';
-          mailSel?.addEventListener('change', () => {
-            mailSend.setAttribute('href', `mailto:${mailSel.value}?subject=${mailSubject}`);
-          });
-        </script>
       </div>
 
     </div>
 
     <div style="height:18px;"></div>
 
-    <!-- Counter + badges strip (on teal, no window) -->
+    <!-- Counter + badges strip (on desktop wallpaper, no window) -->
     <div class="counter-strip">
       <span class="counter-label">you are visitor</span>
       <div class="counter-well">
         <span class="counter-digits">016,384</span>
       </div>
-      <span class="counter-caption">(counter is static. no js, no tracking.)</span>
+      <span class="counter-caption">(counter is static. no tracking.)</span>
       <div class="badges">
         <span class="badge88 badge88-logo" style="background:#7a2a1f;color:#ffd9cf;">
           <i class="logo-ico" style="width:16px;height:16px;--ico:url(/logos/rust.svg)"></i>RUST INSIDE
         </span>
         <span class="badge88" style="background:#0b3d0b;color:#aaffaa;">CUDA 12+</span>
-        <a href="https://github.com/vllm-project/vllm/pulls?q=is%3Apr+is%3Amerged+author%3Amatteso1" class="badge88" style="background:#001a4d;color:#9fc3ff;text-decoration:none;" title="Upstream vLLM contributions">vLLM UPSTREAM</a>
+        <a href="https://github.com/vllm-project/vllm/pulls?q=is%3Apr+is%3Amerged+author%3Amatteso1" class="badge88" style="background:#001a4d;color:#9fc3ff;text-decoration:none;" title="Upstream vLLM contributions (24 merged)">vLLM UPSTREAM</a>
+        <a href="https://github.com/flashinfer-ai/flashinfer/pull/10864" class="badge88" style="background:#3a0d47;color:#f3c6ff;text-decoration:none;" title="FlashInfer #10864 — default factorized MoE autotuning">FLASHINFER</a>
         <a href="https://arxiv.org/abs/2606.15621" class="badge88 badge88-logo" style="background:#fff;text-decoration:none;gap:3px;" title="Re-feeding Is Not Replaying — arXiv:2606.15621 (cs.LG)">
           <img src="/logos/arxiv.svg" alt="arXiv" style="height:13px;" />
           <small style="font-family:'Courier New',monospace;color:#b31b1b;font-size:8px;">.15621</small>
@@ -397,5 +406,184 @@ const entry = await getEntry('pages', 'index');
     <div style="height:8px;"></div>
 
   </div>
+
+  <!-- Tiny progressive-enhancement Win98 desktop: active/inactive titlebars,
+       desktop titlebar drag, minimize/restore on taskbar, expand, and reset.
+       Degrades cleanly to the stacked zero-JS layout without scripts or on phones. -->
+  <script is:inline>
+    (() => {
+      const init = () => {
+      const stage = document.getElementById('home-stage');
+      if (!stage) return;
+      const wins = Array.from(stage.querySelectorAll('.window[data-win]'));
+      const minSlot = document.getElementById('taskbar-min-slot');
+      const resetBtn = document.getElementById('desktop-reset');
+      const startBtn = document.getElementById('taskbar-start');
+      if (!wins.length) return;
+
+      document.body.classList.add('desktop-js');
+      let topZ = 10;
+      const state = new Map();
+
+      const updateResetVisibility = () => {
+        if (!resetBtn) return;
+        let dirty = false;
+        state.forEach((s) => {
+          if (s.x !== 0 || s.y !== 0 || s.minimized || s.expanded) dirty = true;
+        });
+        resetBtn.hidden = !dirty;
+      };
+
+      const focusWin = (target) => {
+        topZ += 1;
+        wins.forEach((w) => {
+          const active = w === target;
+          w.classList.toggle('is-active', active);
+          w.classList.toggle('is-inactive', !active);
+          if (active) w.style.zIndex = String(topZ);
+        });
+      };
+
+      const renderMinBar = () => {
+        if (!minSlot) return;
+        minSlot.innerHTML = '';
+        wins.forEach((w) => {
+          const s = state.get(w);
+          if (!s.minimized) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'task-btn task-btn-restorable';
+          btn.textContent = w.dataset.winLabel || 'window';
+          btn.title = `Restore ${btn.textContent}`;
+          btn.addEventListener('click', () => {
+            s.minimized = false;
+            w.hidden = false;
+            focusWin(w);
+            renderMinBar();
+            updateResetVisibility();
+          });
+          minSlot.appendChild(btn);
+        });
+      };
+
+      const applyTransform = (w) => {
+        const s = state.get(w);
+        w.style.transform = s.x || s.y ? `translate3d(${s.x}px, ${s.y}px, 0)` : '';
+      };
+
+      const resetAll = () => {
+        wins.forEach((w) => {
+          const s = state.get(w);
+          s.x = 0;
+          s.y = 0;
+          s.minimized = false;
+          s.expanded = false;
+          w.hidden = false;
+          w.classList.remove('is-expanded');
+          w.style.transform = '';
+          w.style.zIndex = '';
+        });
+        focusWin(wins[0]);
+        renderMinBar();
+        updateResetVisibility();
+      };
+
+      wins.forEach((w, idx) => {
+        state.set(w, { x: 0, y: 0, minimized: false, expanded: false });
+        w.classList.toggle('is-active', idx === 0);
+        w.classList.toggle('is-inactive', idx !== 0);
+
+        w.addEventListener('pointerdown', () => focusWin(w));
+
+        const tb = w.querySelector('.titlebar');
+        tb?.addEventListener('dblclick', (e) => {
+          if (e.target.closest('.titlebar-btns')) return;
+          const s = state.get(w);
+          s.x = 0;
+          s.y = 0;
+          applyTransform(w);
+          updateResetVisibility();
+        });
+
+        tb?.addEventListener('pointerdown', (e) => {
+          if (window.innerWidth < 900) return;
+          if (e.button !== 0 || e.target.closest('.titlebar-btns')) return;
+          e.preventDefault();
+          const s = state.get(w);
+          const startX = e.clientX - s.x;
+          const startY = e.clientY - s.y;
+          w.classList.add('is-dragging');
+          try { tb.setPointerCapture(e.pointerId); } catch {}
+
+          const onMove = (ev) => {
+            s.x = Math.max(-420, Math.min(420, Math.round(ev.clientX - startX)));
+            s.y = Math.max(-260, Math.min(260, Math.round(ev.clientY - startY)));
+            applyTransform(w);
+          };
+          const onUp = () => {
+            w.classList.remove('is-dragging');
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+            updateResetVisibility();
+          };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
+        });
+
+        w.querySelector('[data-win-action="min"]')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const s = state.get(w);
+          s.minimized = true;
+          w.hidden = true;
+          renderMinBar();
+          updateResetVisibility();
+        });
+
+        w.querySelector('[data-win-action="max"]')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const s = state.get(w);
+          s.expanded = !s.expanded;
+          w.classList.toggle('is-expanded', s.expanded);
+          if (s.expanded) {
+            s.x = 0;
+            s.y = 0;
+            applyTransform(w);
+          }
+          focusWin(w);
+          updateResetVisibility();
+        });
+
+        w.querySelector('[data-win-action="close"]')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const s = state.get(w);
+          s.minimized = true;
+          w.hidden = true;
+          renderMinBar();
+          updateResetVisibility();
+        });
+      });
+
+      resetBtn?.addEventListener('click', resetAll);
+      startBtn?.addEventListener('click', (e) => {
+        let dirty = false;
+        state.forEach((s) => {
+          if (s.x || s.y || s.minimized || s.expanded) dirty = true;
+        });
+        if (dirty) {
+          e.preventDefault();
+          resetAll();
+        }
+      });
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, { once: true });
+      } else {
+        init();
+      }
+    })();
+  </script>
 
 </BaseLayout>

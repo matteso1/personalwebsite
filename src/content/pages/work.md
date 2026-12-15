@@ -7,25 +7,31 @@ description: Selected inference engineering work in vLLM and FlashInfer, plus a 
 
 ## Inference engineering
 
-I work with Simon Mo as an Inferact-sponsored vLLM open-source fellow. Most of my work starts with a question about startup: what does a fresh server have to do, what can it reuse, and how do we check that it still serves correctly?
+I'm a Member of Technical Staff at [Inferact](https://inferact.ai), working on [vLLM](https://github.com/vllm-project/vllm) cold starts, GPU checkpoint/restore, and reusable state (maintaining the [cold-start roadmap, #48193](https://github.com/vllm-project/vllm/issues/48193)). Most of my work starts with one question: what does a fresh server actually have to do before its first verified token, and what can it skip or reuse safely?
 
-That has meant following imports, compilation, model loading, memory allocation, and kernel tuning through the same startup. I'm interested in the boundaries between them, especially when removing one cost exposes another. These are a few pieces of that work.
+That means following imports, model loading, memory allocation, CUDA graph capture, and kernel tuning through the same startup. I'm interested in the boundaries between them, especially when removing one cost exposes another. Selected merged work:
 
-### Reusable engine snapshots
+### CUDA graph warmup deduplication
 
-[Merged in vLLM: #51360](https://github.com/vllm-project/vllm/pull/51360). I designed and implemented experimental commands to create, inspect, and restore an initialized engine, with compatibility checks, output validation, and process cleanup. The supported scope is a compatible same-host, Linux x86-64, single-GPU TP1 setup. The PR records the tests and limitations.
+[Merged in vLLM: #71152](https://github.com/vllm-project/vllm/pull/71152). By default MRV2 ran an eager warm-up forward for every capture descriptor — 118 per rank on Qwen3.5 and MiniMax, when 3 covered the distinct capture regimes. Warming each regime once (`VLLM_CUDAGRAPH_WARMUP_ONCE_PER_REGIME=1`) cut warm restart to the first verified token by 9.6-10.1 s on Qwen3.5 and 15.3-18.3 s on MiniMax on 2x B300 (45-46% shorter capture loop).
 
-### Python startup
+### Factorized MoE kernel tuning
 
-[Merged in vLLM: #55422](https://github.com/vllm-project/vllm/pull/55422). This moves Python bytecode compilation into the build so a fresh container can use prepared caches. The work included checking which packages were actually imported and separating compilation costs from other import work.
+[Merged as default in FlashInfer: #10864](https://github.com/flashinfer-ai/flashinfer/pull/10864), built on [my PR #6032](https://github.com/flashinfer-ai/flashinfer/pull/6032). Replaces exhaustive Cartesian autotuning over FC1/FC2 tactics with factorized search for trtllm-gen MoE kernels, cutting per-rank MoE autotuning 9-10x on B300/B200 (e.g. Kimi K3 TP8 from 640 s to 63 s, DeepSeek-V4.1-Flash TP4 from 368 s to 41 s) with geomean 1.0002 selection quality.
 
-### Preparation through ordinary serving
+### Releasing fastsafetensors NCCL buffers
 
-[Shared lifecycle draft: #59832](https://github.com/vllm-project/vllm/pull/59832) and [ordinary serve adapter draft: #59851](https://github.com/vllm-project/vllm/pull/59851). These follow-ups connect snapshot preparation and recovery to the normal serving path. The aim is to prepare a configuration once and activate compatible replicas while preserving serving behavior. Provider integration and broader qualification are still open.
+[Merged in vLLM: #72573](https://github.com/vllm-project/vllm/pull/72573). Using `--load-format fastsafetensors` across multiple GPUs left 384 MiB per rank of NCCL P2P buffers pinned in `torch.distributed.group.WORLD` for the life of the server (32 fewer KV blocks on 2x B300 MiniMax). Loading over a temporary process group destroyed right after weight loading recovers the full KV capacity.
 
-### MoE kernel tuning
+### Engine snapshots & checkpoint sleep
 
-[Open FlashInfer PR: #6032](https://github.com/flashinfer-ai/flashinfer/pull/6032). I'm working on opt-in factorized search for ordinary MoE autotuning, alongside cache reuse and checks on the selected kernels. Exhaustive search stays the default. The [vLLM integration, #59995](https://github.com/vllm-project/vllm/pull/59995), is a draft.
+[Reusable snapshots: #51360](https://github.com/vllm-project/vllm/pull/51360) (experimental same-host Linux x86-64 TP1 `vllm snapshot` create/inspect/restore), [pluggable sleep backends: #44074](https://github.com/vllm-project/vllm/pull/44074), and checkpoint-sleep fixes ([#71959](https://github.com/vllm-project/vllm/pull/71959), [#72037](https://github.com/vllm-project/vllm/pull/72037)). Co-authored the vLLM blog post [vLLM Sleep Now Gives the Trainer the Whole GPU, Leaving Just 3 MiB](https://vllm.ai/blog/2026-12-07-sleep-whole-gpu).
+
+### Container startup & cache reuse
+
+[Precompiled Python bytecode: #55422](https://github.com/vllm-project/vllm/pull/55422) ([vLLM blog](https://vllm.ai/blog/2026-09-22-python-bytecode-startup), ~18 s off H100 starts), [zstd container images: #55608](https://github.com/vllm-project/vllm/pull/55608), [real-server startup benchmarking: #69076](https://github.com/vllm-project/vllm/pull/69076), [skipping compiler hashing when compile is off: #69748](https://github.com/vllm-project/vllm/pull/69748), [compile-key cleanup: #69475](https://github.com/vllm-project/vllm/pull/69475), and [Rust frontend shutdown cleanup: #72530](https://github.com/vllm-project/vllm/pull/72530).
+
+[All upstream vLLM PRs](https://github.com/vllm-project/vllm/pulls?q=is%3Apr+author%3Amatteso1).
 
 ## Earlier projects
 
